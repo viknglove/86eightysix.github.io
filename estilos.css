@@ -331,3 +331,13 @@ html.lite .gl{opacity:var(--o,1)!important;animation:none!important}
 html.lite #glx{display:none}
 html.lite #carga.on,html.lite #audio:not([hidden]),html.lite #aviso.on{animation:none!important}
 html.lite .barra button:hover,html.lite .vol button:hover,html.lite .rend:hover{animation:none!important}
+
+/* ---------- LECTOR: zoom, pantalla completa y teléfono ---------- */
+#vista{touch-action:none;user-select:none;-webkit-user-select:none}
+.zbar{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:5;display:flex;gap:2px;padding:2px;background:rgba(14,12,30,.82);border:1px solid #7fe3ff66;border-radius:12px}
+.zbar button{min-width:40px;height:38px;border:0;border-radius:9px;background:none;color:#fff;font:600 1.15rem 'Chakra Petch',system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.zbar button[data-a=uno]{min-width:56px;font-size:.85rem}
+.zbar button:active{background:#ffffff30}
+#lector.full .barra{display:none}
+#lector.full #vista{margin:env(safe-area-inset-top) 0 0}
+@media(max-width:700px){#nums{bottom:56px;font-size:.85rem}.f::before{display:none}}
