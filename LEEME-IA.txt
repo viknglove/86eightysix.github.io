@@ -1,0 +1,5 @@
+86 - Voz con IA (Piper, en español)
+1. Extrae todo el ZIP, abre iniciar.bat y visita http://localhost:8000.
+2. La primera vez cada voz se descarga de internet y puede tardar.
+3. Si la IA falla, se usa la voz del dispositivo.
+La detección de personajes es aproximada.

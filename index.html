@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>86 — Biblioteca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14122a">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="fondo"></div><div id="velo"></div>
+<div class="petalos" id="petalos"></div>
+
+<header class="hero">
+  <div>
+    <img id="logo" class="logo" src="assets/logo-blanco.svg" alt="86">
+    <p>Una historia que no debe olvidarse</p>
+  </div>
+  <a class="bajar" href="#biblioteca" aria-label="Ir a la biblioteca"></a>
+</header>
+
+<section class="biblio" id="biblioteca">
+  <h2>Biblioteca</h2>
+  <p class="sub">14 volúmenes y un cuento especial. Toca uno para leer, tu página se guarda sola.</p>
+  <div class="estante" id="estante"></div>
+</section>
+
+<footer class="pie" id="pie">
+  <p class="pie-txt">86 —Eighty Six— © ASATO ASATO / KADOKAWA CORPORATION · Ilustraciones: Shirabii</p>
+  <p class="pie-nota">Todos los derechos pertenecen a sus autores y editores.</p>
+  <div class="pie-fin"></div>
+  <button id="rend" class="rend" type="button" aria-label="Cambiar modo de rendimiento"></button>
+</footer>
+
+<!-- video de fondo: solo se ve en la pantalla de bienvenida y en la de carga -->
+<video id="vfondo" muted loop playsinline autoplay preload="auto" poster="assets/intro-poster.jpg" aria-hidden="true" tabindex="-1"></video>
+
+<div id="carga"><img id="logoC" src="assets/logo-blanco.svg" alt=""><div class="rueda"></div></div>
+
+<div id="lector" aria-modal="true">
+  <div class="barra">
+    <h4 id="tit"></h4>
+    <img class="logoB" src="assets/logo-blanco.svg" alt="86">
+    <div class="der">
+      <div class="vistas" role="group" aria-label="Modo de lectura">
+        <button id="v2" title="Dos páginas" aria-label="Dos páginas"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="16" rx="2.6"/><rect x="13" y="4" width="9" height="16" rx="2.6"/></svg></button>
+        <button id="v1" title="Una página" aria-label="Una página"><svg viewBox="0 0 24 24"><rect x="6.5" y="4" width="11" height="16" rx="2.8"/></svg></button>
+      </div>
+      <button id="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div id="vista">
+    <div id="escena"><div id="flyer"><div id="libro"></div></div></div>
+    <div id="nums"></div>
+    <button class="flecha" id="ant">‹</button><button class="flecha" id="sig">›</button>
+  </div>
+</div>
+
+<div id="inicio" class="capa"></div>
+<!-- efecto tele vieja: solo en nombre, sexo y bienvenida -->
+<div id="crt" aria-hidden="true"></div>
+<div id="audio" class="capa" hidden>
+ <button id="aX" aria-label="Cerrar">✕</button><h3 id="aT"></h3>
+ <div id="aImg"></div><canvas id="aBarras" width="600" height="70"></canvas><p id="aTxt"></p>
+ <input id="aLinea" type="range" min="0" value="0" aria-label="Línea de tiempo">
+ <div class="fila"><span id="aA">0:00</span><span id="aB">0:00</span></div>
+ <div class="fila c"><button id="aMenos">−15s</button><button id="aPlay" aria-label="Reproducir o pausar">▶</button><button id="aMas">+15s</button></div>
+ <div class="fila c"><select id="aVel" aria-label="Velocidad"></select></div>
+ <p id="aEstado" role="status" aria-live="polite"></p>
+</div>
+
+<!-- música de fondo + control de volumen (abajo del todo, discreto) -->
+<audio id="musica" src="assets/musica.mp3" loop preload="auto"></audio>
+<div id="vol" class="vol mudo" role="group" aria-label="Música de fondo">
+  <button id="volBtn" type="button" title="Música de fondo" aria-label="Silenciar música" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.500 9H3v6h3.500L11 19z"/><path class="o1" d="M15.500 9.500a3.500 3.500 0 0 1 0 5"/><path class="o2" d="M18.500 6.500a7.500 7.500 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
+  </button>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <input id="volRango" type="range" min="0" max="30" step="1" value="2" aria-label="Volumen de la música">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="rendimiento.js"></script>
+<script src="app.js"></script>
+<script src="ilus.js"></script>
+<script src="neural.js"></script>
+<script src="extra.js"></script>
+</body>
+</html>

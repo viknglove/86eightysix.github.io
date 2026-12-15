@@ -1,0 +1,333 @@
+:root{--rojo:#e0374a;--txt:#f3f0f8;--vidrio:rgba(20,18,40,.55);--b:4px;--ov:.35}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--txt);background:#14122a;overflow-x:hidden}
+body.lock{overflow:hidden}
+/* ---------- FONDO ---------- */
+#fondo{position:fixed;inset:-40px;z-index:-2;background:url(assets/fondo.webp) center/cover;filter:blur(var(--b));transform:scale(1.05)}
+#velo{position:fixed;inset:0;z-index:-1;background:linear-gradient(#14122a 0%,#14122a 100%);opacity:var(--ov)}
+/* ---------- HERO ---------- */
+.hero{min-height:100svh;display:grid;place-items:center;text-align:center;padding:2rem;position:relative}
+.logo{width:min(34vw,200px);min-width:110px;filter:drop-shadow(0 6px 30px rgba(0,0,0,.45));animation:logoIn 1.8s cubic-bezier(.2,.8,.2,1) both,flota 6s 1.8s ease-in-out infinite}
+@keyframes logoIn{from{opacity:0;transform:translateY(30px) scale(.92);filter:blur(14px)}to{opacity:1}}
+@keyframes flota{50%{transform:translateY(-10px)}}
+.hero p{margin-top:1.4rem;font:italic 500 clamp(1.1rem,3vw,1.6rem) 'Cormorant Garamond',serif;letter-spacing:.04em;opacity:0;animation:fade 1.4s 1.3s forwards}
+@keyframes fade{to{opacity:.9}}
+.bajar{position:absolute;bottom:2.2rem;left:50%;translate:-50% 0;width:26px;height:44px;border:2px solid #fff8;border-radius:20px;opacity:0;animation:fade 1s 2.2s forwards}
+.bajar::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;background:#fff;border-radius:4px;animation:rueda 1.6s infinite}
+@keyframes rueda{to{transform:translateY(14px);opacity:0}}
+.petalos span{position:fixed;top:-5vh;width:14px;height:26px;background:var(--rojo);border-radius:100% 0;opacity:.0;z-index:0;pointer-events:none;animation:cae linear infinite}
+@keyframes cae{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.75}100%{opacity:0;transform:translate(-30vw,110vh) rotate(720deg)}}
+/* ---------- BIBLIOTECA ---------- */
+.biblio{padding:12vh 1.5rem 18vh;max-width:1200px;margin:auto}
+.biblio h2{font:italic 500 clamp(2rem,5vw,3.2rem) 'Cormorant Garamond',serif;text-align:center;margin-bottom:.4rem}
+.biblio .sub{text-align:center;opacity:.7;font-weight:300;margin-bottom:6vh}
+.estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:3rem 2rem;perspective:1200px}
+@media(max-width:600px){.estante{grid-template-columns:repeat(2,1fr);gap:2.2rem 1rem}.libro h3{font-size:1.2rem}}
+.libro{opacity:0;transform:translateY(-140vh) rotate(var(--r));cursor:pointer;text-align:center;background:none;border:0;color:inherit;font:inherit}
+.libro.in{animation:caer 1.5s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:var(--d,0s)}
+@keyframes caer{0%{opacity:1;transform:translateY(-140vh) rotate(var(--r))}60%{opacity:1}100%{opacity:1;transform:none}}
+.portada{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 20px 40px rgba(0,0,0,.5),inset 6px 0 8px -4px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;transform-style:preserve-3d}
+.portada::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0004 0,#fff3 4%,transparent 9%,transparent 60%,#fff1 100%)}
+.portada img,.portada canvas{width:100%;height:100%;object-fit:cover;display:block}
+.libro:hover .portada,.libro:focus-visible .portada{transform:rotateY(-14deg) translateY(-8px) scale(1.03);box-shadow:20px 30px 50px rgba(0,0,0,.55)}
+.libro h3{margin-top:1rem;font:500 1.5rem 'Cormorant Garamond',serif}
+.libro small{display:block;opacity:.7;font-weight:300}
+.avance{height:3px;background:#fff3;border-radius:3px;margin:.6rem auto 0;width:70%;overflow:hidden}
+.avance i{display:block;height:100%;background:var(--rojo);width:0}
+/* ---------- CARGA ---------- */
+#carga{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4rem;background:linear-gradient(rgba(20,18,42,.8),rgba(20,18,42,.9)),url(assets/fondo.webp) center/cover;backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#carga.on{opacity:1;visibility:visible}
+#carga img{width:min(26vw,130px);min-width:80px;filter:drop-shadow(0 6px 30px rgba(0,0,0,.45));animation:flota 3.5s ease-in-out infinite}
+.rueda{width:30px;height:30px;border-radius:50%;border:3px solid #fff3;border-top-color:var(--rojo);animation:gira .9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* ---------- LECTOR ---------- */
+#lector{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:rgba(14,12,30,.82);backdrop-filter:blur(18px)}
+#lector.on{display:flex;animation:abre .6s ease both}
+#lector.on.oculto{opacity:0;animation:none;pointer-events:none}
+@keyframes abre{from{background:rgba(14,12,30,0);backdrop-filter:blur(0)}}
+#lector.on:not(.oculto) .barra{animation:aparece .8s .35s both}
+.barra{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:max(.4rem,env(safe-area-inset-top)) .8rem .4rem;background:var(--vidrio);position:relative;z-index:3}
+.barra h4{font:500 1.1rem 'Cormorant Garamond',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logoB{height:34px;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.4))}
+.der{justify-self:end;display:flex;align-items:center;gap:.5rem}
+.barra button{background:#ffffff14;color:#fff;border:1px solid #fff2;border-radius:10px;cursor:pointer;transition:background .2s;font:inherit}
+.barra button:hover{background:#ffffff2c}
+#cerrar{width:38px;height:38px;font-size:.95rem}
+.vistas{display:flex;gap:2px;padding:2px;background:#ffffff12;border:1px solid #fff2;border-radius:12px}
+.vistas button{width:38px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:none}
+.vistas button.on{background:#ffffff38}
+.vistas svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8}
+.vistas .on svg{fill:#ffffff40}
+#nums{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);opacity:0;z-index:4;pointer-events:none;white-space:nowrap;font:300 1rem Outfit,sans-serif;letter-spacing:.08em;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+#vista{position:relative;flex:1;overflow:hidden;touch-action:pan-y}
+/* libro 3D */
+#escena{position:absolute;inset:0;perspective:2800px;perspective-origin:50% 45%}
+#flyer{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#libro{position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hj{position:absolute;top:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#faf7ee;overflow:hidden}
+.f.b{transform:rotateY(180deg)}
+.f canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;animation:aparece .3s both}
+@keyframes aparece{from{opacity:0}}
+.f::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
+.f.R::before{background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 9%)}
+.f.L::before{background:linear-gradient(270deg,rgba(0,0,0,.2),transparent 9%)}
+.f.cov{background:none;overflow:visible}.f.cov::before{display:none}
+.f.cov .portada{border-radius:2px 10px 10px 2px;box-shadow:0 0 0 rgba(0,0,0,0)}
+.sh{position:absolute;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none}
+.pila{position:absolute;top:2px;background:#f1ebd8;transform:translateZ(-4px);box-shadow:5px 1px 0 #e0d9c3,9px 2px 0 #cbc3aa,13px 3px 0 #e0d9c3}
+.pila.l{box-shadow:-5px 1px 0 #e0d9c3,-9px 2px 0 #cbc3aa,-13px 3px 0 #e0d9c3;opacity:0;transition:opacity .8s}
+.abierto .pila.l{opacity:1}
+.lomo{position:absolute;top:0;width:52px;transform:translateZ(12px);pointer-events:none;opacity:0;transition:opacity .8s;background:linear-gradient(90deg,transparent,rgba(0,0,0,.34) 50%,transparent)}
+.abierto .lomo{opacity:1}
+.suelo{position:absolute;left:4%;right:4%;bottom:-26px;height:34px;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),transparent 70%);filter:blur(9px);transform:translateZ(-12px)}
+.flecha{position:absolute;top:50%;translate:0 -50%;width:48px;height:80px;border:0;background:#0004;color:#fff;font-size:1.8rem;cursor:pointer;opacity:0;transition:.3s;z-index:2}
+#vista:hover .flecha{opacity:.8}.flecha:hover{background:#0007}
+#ant{left:0;border-radius:0 12px 12px 0}#sig{right:0;border-radius:12px 0 0 12px}
+@media(hover:none){.flecha{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+.libro{position:relative}
+.voz{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:1px solid #fff5;background:#14122acc;color:#fff;cursor:pointer;z-index:2;display:grid;place-items:center}
+.capa{position:fixed;inset:0;z-index:80;background:#14122af2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:max(1rem,env(safe-area-inset-top)) 1rem 1rem;overflow:auto;text-align:center}
+.capa[hidden]{display:none}
+#inicio h1{font:italic 500 clamp(2rem,8vw,3.4rem) 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+#inicio img{width:110px}
+.capa input:not([type=range]),.capa select,.capa button{font:inherit;color:#fff;background:#221f40;border:1px solid #fff3;border-radius:12px;padding:.7rem 1rem}
+.capa button{cursor:pointer}
+#inicio input,#inicio select,#inicio button{width:min(100%,320px)}
+#inicio .p,#aPlay{background:var(--rojo)}
+#aX{position:absolute;right:1rem;top:max(1rem,env(safe-area-inset-top))}
+#aT{padding:0 3rem}
+#aImg{flex:1;min-height:200px;width:100%;position:relative}
+#aImg>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:aparece .8s}
+#aBarras{width:min(100%,600px);height:50px;flex:none}
+#aTxt{max-width:60ch;min-height:3em;max-height:4.5em;overflow:hidden;opacity:.8}
+#aLinea{width:min(100%,600px);accent-color:var(--rojo)}
+.fila{display:flex;justify-content:space-between;gap:.6rem;width:min(100%,600px)}
+.fila.c{justify-content:center}
+.fila select{max-width:60%}
+#inicio{background:#14122a;transition:opacity .7s,visibility .7s;justify-content:safe center}
+#inicio.fuera{opacity:0;visibility:hidden}
+.paso{display:flex;flex-direction:column;align-items:center;gap:1.2rem;width:100%;margin:auto 0}
+.paso.sale{animation:sale .45s forwards}
+@keyframes sale{to{opacity:0;transform:scale(.85);filter:blur(8px)}}
+@keyframes pum{from{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.12)}to{transform:none}}
+.pum{animation:pum .8s cubic-bezier(.2,.8,.2,1) both}
+#inicio img{width:min(40vw,170px)}
+#inicio h1.grande{font-size:clamp(2.6rem,11vw,6rem);line-height:1.1}
+#nom{text-align:center;animation:fade .8s .6s both}
+#eco{min-height:3.2rem;max-width:100%;font:italic 500 2.6rem 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+.pal{display:inline-block;margin:0 .14em}
+.letras i{display:inline-block;font-style:inherit;animation:pum .5s both}
+.sexos{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+#inicio .sexo{width:140px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;border-radius:22px;transition:transform .3s,background .3s,box-shadow .3s;animation:pum .7s .2s both}
+#inicio .sexo svg{width:80px;height:80px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#inicio .sexo:hover,#inicio .sexo:focus-visible{background:var(--rojo);box-shadow:0 14px 40px #e0374a66;scale:1.08}
+#inicio .linea{width:auto;background:none;border:0;border-radius:0;padding:.4rem 0;font-size:1.3rem;position:relative;animation:fade 1s 1s both}
+.linea::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rojo);animation:raya 1.6s 1.2s ease-in-out infinite alternate both}
+@keyframes raya{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+#extra{display:contents}
+#inicio .equis{width:52px;height:52px;padding:0;border-radius:50%;margin-top:1.5rem}
+/* ---------- TEMA TÁCTICO ---------- */
+:root{--hud:#7fe3ff;--corte:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+body,.capa button,.capa input,.capa select{font-family:'Chakra Petch',system-ui,sans-serif}
+.hero p,.biblio h2,.libro h3,.barra h4,#inicio h1,#eco,#aT{font-family:'Chakra Petch',system-ui,sans-serif;font-style:normal;font-weight:600}
+body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#7fe3ff0a 3px 4px)}
+#velo{background:linear-gradient(#7fe3ff14 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#7fe3ff14 1px,transparent 1px) 0 0/44px 44px,#14122a;opacity:var(--ov)}
+.capa{background:linear-gradient(#7fe3ff12 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#7fe3ff12 1px,transparent 1px) 0 0/44px 44px,#14122a}
+#inicio{background-color:#14122a}
+#inicio::before,#audio::before{content:"";position:fixed;left:0;right:0;top:0;height:2px;background:var(--hud);box-shadow:0 0 18px 4px #7fe3ff88;animation:escaneo 4s linear infinite;pointer-events:none}
+@keyframes escaneo{from{transform:translateY(0);opacity:.8}to{transform:translateY(100vh);opacity:0}}
+#inicio h1,#eco{text-shadow:0 0 18px #7fe3ff88}
+.capa button,.capa input:not([type=range]),.capa select{border-radius:0;border-color:#7fe3ff88;clip-path:var(--corte)}
+.capa input:focus,.capa button:focus-visible{outline:2px solid var(--hud);outline-offset:-4px}
+#inicio .sexo,#inicio .equis,#aX{border-radius:0}
+#inicio .linea{clip-path:none}
+#inicio .sexo:hover{box-shadow:inset 0 0 0 2px var(--hud)}
+.portada{border-radius:0;clip-path:var(--corte)}
+.libro:hover .portada,.libro:focus-visible .portada{filter:drop-shadow(0 0 10px var(--hud))}
+.voz{border-radius:0;border-color:var(--hud);clip-path:var(--corte)}
+.avance i{background:var(--hud)}
+.barra{border-bottom:1px solid #7fe3ff66}
+#aEstado{font-size:.8rem;opacity:.8;text-align:center;max-width:34rem;margin:.3rem auto}#aMulti{accent-color:#e0374a}#audio label{font-size:.85rem}
+/* imagen gigante del audiolibro */
+#audio{justify-content:flex-end;overflow:hidden}
+#aImg{position:fixed;inset:0;min-height:0;cursor:zoom-in;background:#000}
+#aImg>*{object-fit:contain}
+#aImg>.pan{object-fit:cover;animation:pan 18s ease-in-out infinite alternate}
+@keyframes pan{from{object-position:50% 0}to{object-position:50% 100%}}
+#audio>*:not(#aImg){position:relative;z-index:1;text-shadow:0 1px 8px #000,0 0 4px #000}
+#audio>#aX{position:absolute}
+#audio::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,#14122aee);pointer-events:none}
+#audio #aBarras{height:30px}
+#audio.solo>*:not(#aImg),#audio.solo::after{display:none}
+#audio>#aT{margin-bottom:auto;padding:.4rem 4rem}
+
+/* =====================================================================
+   CAMBIOS: video de fondo, tele vieja, fondo sin bordes, botón de volumen
+   ===================================================================== */
+html{overflow-x:clip}   /* en celular los pétalos y el fondo ensanchaban la pantalla */
+
+/* ---------- fondo (portada del último libro): parte de arriba, sin bordes blancos ---------- */
+/* el elemento se sale de la pantalla por los lados y por arriba: así se recortan los márgenes
+   blancos de la portada y el desenfoque nunca deja ver el borde */
+#fondo{inset:calc(-1*max(10vh,80px)) calc(-1*max(6vw,70px)) -70px;background-position:center top;background-size:cover;background-repeat:no-repeat;background-color:#14122a;transform:none}
+
+/* ---------- video de fondo ---------- */
+#vfondo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:69;background:#14122a;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+body.vid #vfondo{opacity:1;visibility:visible}
+body.crt #vfondo{filter:contrast(1.1) saturate(1.2) brightness(.9)}
+#carga{background:radial-gradient(ellipse at center,rgba(10,9,24,.2) 0%,rgba(10,9,24,.72) 100%);backdrop-filter:none;-webkit-backdrop-filter:none}
+#inicio{background:radial-gradient(ellipse at 50% 45%,rgba(8,8,20,.66) 0%,rgba(8,8,20,.5) 100%)}
+#inicio::before{display:none}
+body::after{content:none}   /* las líneas de la tele ya no cubren toda la página */
+
+/* ---------- efecto tele vieja (solo nombre / sexo / bienvenida) ---------- */
+#crt{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.36) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.62) 100%);
+  animation:crtArrastre 1.1s linear infinite}
+body.crt #crt{opacity:1;visibility:visible}
+@keyframes crtArrastre{to{background-position:0 3px,0 0}}
+/* ruido de estática */
+#crt::before{content:"";position:absolute;inset:-120px;opacity:.15;mix-blend-mode:screen;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:crtRuido .5s steps(1) infinite}
+@keyframes crtRuido{0%{transform:translate(0,0);opacity:.13}20%{transform:translate(-70px,40px);opacity:.2}40%{transform:translate(50px,-80px);opacity:.1}60%{transform:translate(-30px,-50px);opacity:.19}80%{transform:translate(80px,60px);opacity:.12}}
+/* barra de refresco que baja por la pantalla */
+#crt::after{content:"";position:absolute;left:0;right:0;top:0;height:26vh;background:linear-gradient(transparent,rgba(127,227,255,.09) 45%,rgba(255,255,255,.12) 52%,rgba(127,227,255,.05) 70%,transparent);animation:crtBarra 5.5s linear infinite}
+@keyframes crtBarra{from{transform:translateY(-30vh)}to{transform:translateY(112vh)}}
+/* parpadeo de brillo de toda la pantalla */
+#inicio:not(.fuera){animation:crtBrillo 4.5s infinite}
+@keyframes crtBrillo{0%,88%,100%{filter:none}89%{filter:brightness(1.28) contrast(1.08)}90%{filter:brightness(.78)}91%{filter:brightness(1.12)}92%{filter:none}96%{filter:brightness(1.18)}97%{filter:none}}
+/* cada pantalla "se enciende" y de vez en cuando tiembla; texto con aberración de color */
+#inicio .paso{animation:crtEncender .7s cubic-bezier(.2,.8,.2,1),crtTiembla 6s 1.2s infinite}
+#inicio .paso.sale{animation:sale .45s forwards}
+@keyframes crtEncender{0%{opacity:0;filter:brightness(3.5) blur(4px);transform:scaleY(.04) scaleX(1.12)}35%{opacity:1;filter:brightness(2.2) blur(1.5px);transform:scaleY(1.05)}100%{filter:none;transform:none}}
+@keyframes crtTiembla{0%,91%,100%{transform:none}92%{transform:translate(-4px,0) skewX(-2deg)}93%{transform:translate(5px,1px) skewX(2.500deg)}94%{transform:translate(-2px,0)}95%{transform:translate(3px,-1px) skewX(-1deg)}96%{transform:none}}
+body.crt #inicio h1,body.crt #inicio #eco,body.crt #inicio #nom,body.crt #inicio .sexo,body.crt #inicio .p,body.crt #inicio .linea{text-shadow:-2px 0 rgba(255,45,85,.75),2px 0 rgba(0,235,255,.75),0 0 18px #7fe3ff88}
+body.crt #inicio img{filter:drop-shadow(-2px 0 rgba(255,45,85,.7)) drop-shadow(2px 0 rgba(0,235,255,.7)) drop-shadow(0 0 14px #7fe3ff66)}
+
+/* ---------- botón de volumen: abajo del todo, discreto ---------- */
+.vol{--o:.62;position:fixed;z-index:120;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;height:34px;
+  background:rgba(14,12,30,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(127,227,255,.4);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);opacity:var(--o);transition:opacity .3s,border-color .3s}
+#lector.on ~ .vol,#audio:not([hidden]) ~ .vol{--o:.32}
+.vol:hover,.vol:focus-within{--o:1!important;border-color:rgba(127,227,255,.85)}
+.vol button{width:34px;height:32px;display:grid;place-items:center;padding:0;background:none;border:0;color:#fff;cursor:pointer}
+.vol button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:color .2s}
+.vol button:hover svg{color:var(--hud)}
+.vol button:focus-visible{outline:2px solid var(--hud);outline-offset:-3px}
+.vol .x{display:none;stroke:#ff6b7d}
+.vol.mudo .o1,.vol.mudo .o2{display:none}.vol.mudo .x{display:inline}
+/* ecualizador diminuto mientras suena */
+.vol .eq{display:none;align-items:flex-end;gap:2px;width:13px;height:12px;margin:0 9px 0 -3px}
+.vol.on .eq{display:flex}.vol.mudo .eq{display:none}
+.vol .eq i{flex:1;background:var(--hud);border-radius:1px;height:30%;animation:eq 1.1s ease-in-out infinite}
+.vol .eq i:nth-child(2){animation-delay:-.4s}.vol .eq i:nth-child(3){animation-delay:-.8s}
+@keyframes eq{50%{height:100%}}
+/* barra: aparece al pasar el mouse o tocar el botón */
+.vol input{-webkit-appearance:none;appearance:none;width:0;height:20px;margin:0;opacity:0;background:transparent;cursor:pointer;transition:width .3s,opacity .3s,margin .3s}
+.vol:hover input,.vol:focus-within input{width:84px;opacity:1;margin:0 12px 0 2px}
+.vol input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--hud) var(--p,7%),rgba(255,255,255,.25) var(--p,7%))}
+.vol input::-moz-range-track{height:2px;background:rgba(255,255,255,.25)}
+.vol input::-moz-range-progress{height:2px;background:var(--hud)}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-3.500px;background:#fff;border:0;transform:rotate(45deg);box-shadow:0 0 8px var(--hud)}
+.vol input::-moz-range-thumb{width:9px;height:9px;background:#fff;border:0;border-radius:0;box-shadow:0 0 8px var(--hud)}
+/* el botón de volumen no tapa el texto de estado del audiolibro */
+#audio{padding-bottom:max(3.6rem,calc(env(safe-area-inset-bottom) + 3rem))}
+
+/* =====================================================================
+   PIE (copyright) · TRANSICIONES GLITCH · MODO LIGERO
+   Los libros (.libro / .portada / páginas del lector) NO llevan ninguna
+   de estas transiciones.
+   ===================================================================== */
+
+/* ---------- pie con copyright: línea arriba, texto, línea abajo ---------- */
+.pie{max-width:1200px;margin:0 auto;padding:0 1.5rem max(5.5rem,calc(env(safe-area-inset-bottom) + 4.5rem));text-align:center;font-family:'Chakra Petch',system-ui,sans-serif}
+.pie::before{content:"";display:block;height:1px;width:min(100%,640px);margin:0 auto 1.4rem;background:linear-gradient(90deg,transparent,var(--hud),transparent);box-shadow:0 0 12px #7fe3ff88}
+.pie-txt{font-size:.85rem;letter-spacing:.08em;color:#cfeaf2;--o:.9;opacity:var(--o);overflow-wrap:anywhere}
+.pie-txt::after{content:"_";margin-left:.15em;color:var(--hud);animation:cursor 1s steps(1) infinite}
+@keyframes cursor{50%{opacity:0}}
+.pie-nota{margin-top:.35rem;font-size:.72rem;letter-spacing:.06em;color:#cfeaf2;--o:.55;opacity:var(--o)}
+.pie-fin{height:1px;width:min(100%,640px);margin:1rem auto 0;background:linear-gradient(90deg,transparent,#7fe3ff66,transparent)}
+.rend{margin-top:1rem;background:rgba(14,12,30,.55);color:#d9f6ff;border:1px solid #7fe3ff66;padding:.45rem .95rem;font:inherit;font-size:.78rem;letter-spacing:.06em;cursor:pointer;clip-path:var(--corte);transition:border-color .25s,color .25s,background .25s}
+.rend:hover,.rend:focus-visible{border-color:var(--hud);color:#fff;background:rgba(127,227,255,.12)}
+.rend:focus-visible{outline:2px solid var(--hud);outline-offset:2px}
+.biblio .sub{--o:.7}
+
+/* ---------- revelado glitch (solo si hay JS; sin JS todo se ve normal) ---------- */
+html.js .gl:not(.vis){opacity:0}
+.gl.vis{animation:glIn .7s steps(1) backwards}
+@keyframes glIn{
+ 0%{opacity:0;clip-path:inset(42% 0 44% 0);transform:translateX(-12px)}
+ 12%{opacity:var(--o,1);clip-path:inset(4% 0 72% 0);transform:translateX(9px);text-shadow:-3px 0 #ff2d55,3px 0 #00ebff}
+ 26%{clip-path:inset(62% 0 6% 0);transform:translateX(-7px);text-shadow:3px 0 #ff2d55,-3px 0 #00ebff}
+ 40%{clip-path:inset(0 0 34% 0);transform:translateX(5px);text-shadow:-2px 0 #ff2d55,2px 0 #00ebff}
+ 55%{clip-path:inset(0);transform:translateX(-3px);text-shadow:2px 0 #ff2d55,-2px 0 #00ebff}
+ 70%{transform:translateX(2px);text-shadow:-1px 0 #ff2d55,1px 0 #00ebff}
+ 85%{transform:none;text-shadow:none}
+}
+
+/* ---------- destello glitch entre pantallas (oscuro, sin blancos) ---------- */
+#glx{position:fixed;inset:0;z-index:130;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(255,45,85,.14),rgba(0,235,255,.14))}
+#glx::before{content:"";position:absolute;left:0;right:0;top:0;height:9%;background:rgba(127,227,255,.16);opacity:0}
+#glx.on{animation:glX .45s steps(1) forwards}
+#glx.on::before{animation:glY .45s steps(1) forwards}
+@keyframes glX{
+ 0%{opacity:0}
+ 8%{opacity:1;clip-path:inset(12% 0 78% 0);transform:translateX(-12px)}
+ 24%{clip-path:inset(55% 0 30% 0);transform:translateX(14px)}
+ 40%{clip-path:inset(30% 0 52% 0);transform:translateX(-8px)}
+ 58%{clip-path:inset(78% 0 6% 0);transform:translateX(10px)}
+ 75%{clip-path:inset(5% 0 86% 0);transform:translateX(-4px)}
+ 100%{opacity:0;clip-path:inset(0 0 100% 0)}
+}
+@keyframes glY{0%{opacity:0}10%{opacity:1;top:18%}30%{top:64%}50%{top:36%}70%{top:84%}100%{opacity:0;top:50%}}
+
+/* ---------- paneles que antes no tenían transición ---------- */
+#carga.on{animation:glPanel .5s steps(1)}
+#audio:not([hidden]){animation:glPanel .55s steps(1)}
+@keyframes glPanel{
+ 0%{opacity:0;clip-path:inset(46% 0 46% 0)}
+ 15%{opacity:1;clip-path:inset(8% 0 70% 0);filter:hue-rotate(25deg)}
+ 30%{clip-path:inset(58% 0 10% 0);filter:hue-rotate(-25deg)}
+ 45%{clip-path:inset(0 0 40% 0);filter:none}
+ 60%{clip-path:inset(20% 0 0 0);filter:hue-rotate(15deg)}
+ 80%{clip-path:inset(0);filter:none}
+}
+#aviso{position:fixed;left:50%;bottom:max(56px,calc(env(safe-area-inset-bottom) + 46px));translate:-50% 0;z-index:125;max-width:min(92vw,460px);padding:.5rem 1rem;background:rgba(14,12,30,.88);border:1px solid #7fe3ff88;color:#d9f6ff;font:.8rem 'Chakra Petch',system-ui,sans-serif;letter-spacing:.04em;text-align:center;clip-path:var(--corte);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+#aviso.on{opacity:1;visibility:visible;animation:glIn .6s steps(1) backwards}
+
+/* ---------- botones: tiritón glitch al pasar el cursor (no en libros ni en el registro) ---------- */
+.barra button:hover,.vol button:hover,.rend:hover,#aMenos:hover,#aMas:hover,#aPlay:hover,#aX:hover,#bInst:hover{animation:glBtn .35s steps(1) 1}
+@keyframes glBtn{
+ 0%{transform:translateX(-2px);text-shadow:-2px 0 #ff2d55,2px 0 #00ebff}
+ 25%{transform:translateX(2px);text-shadow:2px 0 #ff2d55,-2px 0 #00ebff}
+ 50%{transform:translate(-1px,1px);text-shadow:-1px 0 #ff2d55,1px 0 #00ebff}
+ 75%{transform:translateX(1px)}
+ 100%{transform:none;text-shadow:none}
+}
+
+/* =====================================================================
+   MODO LIGERO (clase html.lite, la pone rendimiento.js)
+   ===================================================================== */
+/* libros: sin caída, sin giro al pasar el cursor, sin transiciones */
+html.lite .libro,html.lite .libro.in{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
+html.lite .portada,html.lite .libro:hover .portada,html.lite .libro:focus-visible .portada{transition:none!important;transform:none!important;filter:none!important;animation:none!important}
+/* lector: sin transiciones ni animaciones CSS en las páginas */
+html.lite .hj,html.lite .f canvas,html.lite .pila,html.lite .lomo,html.lite .flecha,html.lite #libro,html.lite #flyer{transition:none!important;animation:none!important}
+html.lite #lector.on,html.lite #lector.on:not(.oculto) .barra{animation:none!important}
+/* efectos pesados fuera */
+html.lite .petalos{display:none}
+html.lite #fondo{filter:none!important}
+html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite #crt,html.lite #crt::before,html.lite #crt::after{animation:none!important}
+html.lite #crt::before{display:none}
+html.lite #inicio:not(.fuera),html.lite #inicio .paso{animation:none!important}
+html.lite .logo,html.lite #carga img,html.lite .bajar::after,html.lite .linea::after,html.lite .vol .eq i,html.lite #aImg>.pan,html.lite .pie-txt::after{animation:none!important}
+/* glitch y destellos fuera */
+html.lite .gl{opacity:var(--o,1)!important;animation:none!important}
+html.lite #glx{display:none}
+html.lite #carga.on,html.lite #audio:not([hidden]),html.lite #aviso.on{animation:none!important}
+html.lite .barra button:hover,html.lite .vol button:hover,html.lite .rend:hover{animation:none!important}
