@@ -84,11 +84,11 @@ async function prepararDoc(b){
 }
 function medir(){
   const P=prep[S.b.id];
-  const aW=innerWidth-(S.single?12:56),aH=innerHeight-($('.barra').offsetHeight||50)-56;
+  const V=$('#vista'),movil=innerWidth<700,aW=V.clientWidth-(S.single?(movil?4:12):(movil?24:56)),aH=V.clientHeight-60;
   S.h=Math.floor(Math.min(aH,aW/((S.single?1:2)*P.ratio)));S.w=Math.floor(S.h*P.ratio);S.spine=S.single?0:S.w;
   const key=S.w+'x'+S.h,C=caches[S.b.id];
   if(!C||C.key!==key)caches[S.b.id]={key,map:new Map()};S.cache=caches[S.b.id].map;
-  const W=S.single?S.w:2*S.w;$('#flyer').style.cssText=`width:${W}px;height:${S.h}px;margin:${-S.h/2}px 0 0 ${-W/2}px`;
+  const W=S.single?S.w:2*S.w;$('#flyer').style.cssText=`width:${W}px;height:${S.h}px;margin:${-S.h/2-SUBE}px 0 0 ${-W/2}px`;
 }
 function renderPage(p){
   let c=S.cache.get(p);if(c)return c;
@@ -125,7 +125,7 @@ function montar(){
 }
 function progreso(){
   S.page=S.f===0?1:pdfDe(S.single?S.f:2*S.f-1)||S.n;
-  guardar(S.b.id,{page:S.page,total:S.n});guardar('ultimo',{id:S.b.id,modo:'leer'});if(S.f>0&&S.f===fMax())ponerFondo(S.b);marcar(S.b);
+  guardar(S.b.id,{page:S.page,total:S.n});inicioPagina();guardar('ultimo',{id:S.b.id,modo:'leer'});if(S.f>0&&S.f===fMax())ponerFondo(S.b);marcar(S.b);
 }
 async function girar(dir){
   if(S.busy||S.cont)return;const fo=S.f,fn=fo+dir;if(fn<0||fn>fMax())return;
@@ -156,13 +156,25 @@ async function precarga(){
 }
 function paso(d){if(S.anim||S.busy||S.cont)return;if(d<0&&S.f===0)return cerrar();girar(d)}
 
+/* --- explica por qué no abrió el libro --- */
+function motivoError(e,b){
+  const ruta=new URL(b.pdf,location.href).href;
+  let m;
+  if(location.protocol==='file:')m='Abriste la página con doble clic y así el navegador no deja leer los PDF. Ábrela con iniciar.bat (http://localhost:8000) o súbela a Netlify.';
+  else if(e?.name==='MissingPDFException')m='No existe el archivo. Revisa que esté en la carpeta "libros" con ese nombre exacto (mayúsculas incluidas).';
+  else if(e?.name==='InvalidPDFException')m='El archivo existe pero no es un PDF válido: puede estar dañado, incompleto o el servidor devolvió otra cosa.';
+  else if(e?.name==='UnexpectedResponseException')m='El servidor respondió con el error '+e.status+'.';
+  else m='Error inesperado.';
+  return `No se pudo abrir "${b.titulo}".\n\n${m}\n\nArchivo: ${ruta}\nDetalle: ${e?.name}: ${e?.message}`;
+}
+
 /* --- abrir: pantalla de carga + animación del libro --- */
 async function abrirAnim(b){
   const L=$('#lector');if(S.anim||L.classList.contains('on'))return;S.anim=1;
   const nuevo=!(caches[b.id]&&caches[b.id].ready),t0=performance.now();
   if(nuevo)$('#carga').classList.add('on');
   try{
-    S.b=b;S.single=VISTA==='simple';marcarVista();L.classList.add('on','oculto');document.body.classList.add('lock');
+    S.b=b;Z.activo=false;aplicarZoom();S.single=VISTA==='simple';marcarVista();L.classList.add('on','oculto');document.body.classList.add('lock');
     $('#tit').textContent=b.titulo;
     await prepararDoc(b);medir();construir();S.f=0;montar();
     await Promise.all([document.fonts.ready,...Array.from({length:Math.min(8,S.n)},(_,i)=>renderPage(i+1))]);
@@ -170,7 +182,7 @@ async function abrirAnim(b){
     if(nuevo)await sleep(Math.max(0,1200-(performance.now()-t0)));
   }catch(e){
     console.error(e);$('#carga').classList.remove('on');L.classList.remove('on','oculto');document.body.classList.remove('lock');S.anim=0;
-    alert('No se pudo cargar el PDF. Abre la página con el servidor (iniciar.bat) o súbela a Netlify.');return;
+    alert(motivoError(e,b));return;
   }
   $('#carga').classList.remove('on');if(nuevo)await sleep(550);
   // el libro vuela desde el estante hasta el centro
@@ -183,13 +195,13 @@ async function abrirAnim(b){
   await sleep(D(250));
   await girar(1);                                   // se abre la portada
   if(g.page>2){const fn=fDe(g.page);if(fn>1)await saltar(fn)}
-  S.anim=0;precarga();
+  S.anim=0;Z.activo=true;inicioPagina();precarga();
 }
 async function cerrar(){
-  if(S.anim||S.busy)return;S.anim=1;pre++;
+  if(S.anim||S.busy)return;S.anim=1;pre++;nit++;completa(false);
   const L=$('#lector'),a=L.animate([{opacity:1},{opacity:0}],{duration:D(450),fill:'forwards'});await a.finished;
   L.classList.remove('on');a.cancel();document.body.classList.remove('lock');
-  $('#libro').replaceChildren();S.sheets.clear();
+  $('#libro').replaceChildren();S.sheets.clear();Z.activo=false;aplicarZoom();
   for(const p of [...S.cache.keys()])if(p>8)S.cache.delete(p);
   S.b.el.style.visibility='';S.cont=false;S.anim=0;
 }
@@ -219,13 +231,121 @@ $('#v2').onclick=()=>cambiarVista(false);$('#v1').onclick=()=>cambiarVista(true)
 /* --- controles --- */
 $('#sig').onclick=()=>paso(1);$('#ant').onclick=()=>paso(-1);
 $('#cerrar').onclick=cerrar;
-$('#libro').addEventListener('click',e=>{if(S.cont)return;const r=$('#flyer').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;paso(S.f===0?1:(x<(S.single?.35:.5)?-1:1))});
 addEventListener('keydown',e=>{if(!$('#lector').classList.contains('on')||e.target.tagName==='INPUT')return;
-  if(e.key==='Escape')cerrar();
+  if(e.key==='Escape')$('#lector').classList.contains('full')?completa(false):cerrar();
+  if(e.key==='+')zoomA(Z.z+.25);if(e.key==='-')zoomA(Z.z-.25);if(e.key==='0')zoomA(1);
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();paso(1)}if(['ArrowLeft','PageUp'].includes(e.key))paso(-1)});
-let x0,y0;const V=$('#vista');
-V.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-V.addEventListener('touchend',e=>{if(S.cont)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)paso(dx<0?1:-1)});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+/* =====================================================================
+   ZOOM (se guarda), arrastrar, gestos táctiles y pantalla completa
+   ===================================================================== */
+const V=$('#vista'),ZMAX=4,SUBE=22;
+const Z={z:1,x:0,y:0,activo:false};
+try{Z.z=Math.min(ZMAX,Math.max(1,+localStorage.getItem('86:zoom')||1))}catch(e){}
+
+const barraZ=document.createElement('div');barraZ.className='zbar';
+barraZ.innerHTML='<button type="button" data-a="menos" aria-label="Alejar">−</button><button type="button" data-a="uno" aria-label="Tamaño normal"></button><button type="button" data-a="mas" aria-label="Acercar">+</button><button type="button" data-a="full" aria-label="Pantalla completa">⛶</button>';
+V.append(barraZ);
+barraZ.onclick=e=>{const a=e.target.dataset.a;
+  if(a==='menos')zoomA(Z.z-.25);if(a==='mas')zoomA(Z.z+.25);if(a==='uno')zoomA(1);
+  if(a==='full')completa(!$('#lector').classList.contains('full'))};
+
+function limites(){
+  const z=Z.z,W=(S.single?S.w:2*S.w)*z,H=S.h*z,mx=Math.max(0,(W-V.clientWidth)/2),my=Math.max(0,(H-V.clientHeight)/2);
+  return{mx,y0:my?SUBE*z-my:SUBE*(z-1),y1:my?SUBE*z+my:SUBE*(z-1)};
+}
+function aplicarZoom(){
+  const e=$('#escena');barraZ.querySelector('[data-a=uno]').textContent=Math.round(Z.z*100)+'%';
+  if(!Z.activo||Z.z===1){Z.x=Z.y=0;e.style.transform='';return}
+  const l=limites();Z.x=Math.max(-l.mx,Math.min(l.mx,Z.x));Z.y=Math.max(l.y0,Math.min(l.y1,Z.y));
+  e.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.z})`;
+}
+/* cambia el zoom dejando quieto el punto (px,py) de la pantalla */
+function zoomA(z,px,py){
+  z=Math.max(1,Math.min(ZMAX,z));const r=V.getBoundingClientRect();
+  const cx=(px??r.left+r.width/2)-r.left-r.width/2,cy=(py??r.top+r.height/2)-r.top-r.height/2,k=z/Z.z;
+  Z.x=cx-(cx-Z.x)*k;Z.y=cy-(cy-Z.y)*k;Z.z=z;aplicarZoom();
+  try{localStorage.setItem('86:zoom',z)}catch(e){}
+  nitidez();
+}
+function inicioPagina(){if(Z.activo&&Z.z>1){const l=limites();Z.x=l.mx;Z.y=l.y1}aplicarZoom();nitidez()}
+
+/* vuelve a dibujar las páginas visibles con más resolución para que el texto no se vea borroso */
+let nit=0,nitT=0;
+function nitidez(){
+  clearTimeout(nitT);const id=++nit;
+  nitT=setTimeout(async()=>{
+    if(S.busy||S.anim){if(id===nit)nitidez();return}
+    if(!$('#lector').classList.contains('on')||!S.pdf)return;
+    const ver=vis(S.f),caras=[...S.libro.querySelectorAll('.f')];
+    caras.forEach(f=>{if(!ver.includes(f._p))f.querySelector('.hd')?.remove()});
+    for(const f of caras){
+      if(!ver.includes(f._p))continue;
+      try{
+        const pg=await S.pdf.getPage(f._p),v1=pg.getViewport({scale:1}),q=Math.min(devicePixelRatio||1,3)*Z.z;
+        const k=Math.min(Math.min(S.w/v1.width,S.h/v1.height)*q,3200/Math.max(v1.width,v1.height)),v=pg.getViewport({scale:k}),cv=document.createElement('canvas');
+        cv.width=Math.round(v.width);cv.height=Math.round(v.height);cv.className='hd';
+        await pg.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:v}).promise;
+        if(id!==nit||!f.isConnected)return;
+        f.querySelector('.hd')?.remove();f.insertBefore(cv,f.querySelector('.sh'));
+      }catch(e){}
+    }
+  },220);
+}
+
+/* pantalla completa: en iPhone no existe la del navegador, así que además se oculta la barra */
+function completa(si){
+  const L=$('#lector'),R=document.documentElement;
+  if(L.classList.contains('full')===si)return;
+  L.classList.toggle('full',si);
+  try{const p=si?(R.requestFullscreen||R.webkitRequestFullscreen)?.call(R):(document.fullscreenElement||document.webkitFullscreenElement)&&(document.exitFullscreen||document.webkitExitFullscreen).call(document);p?.catch?.(()=>{})}catch(e){}
+  setTimeout(reajustar,120);
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)completa(false)}));
+
+function reajustar(){
   if(!$('#lector').classList.contains('on')||S.anim||S.busy)return;
-  const abierto=S.f>0,p=S.page;medir();construir();S.f=abierto?fDe(p):0;montar();precarga()},250)});
+  const abierto=S.f>0,p=S.page;medir();construir();S.f=abierto?fDe(p):0;montar();inicioPagina();precarga();
+}
+
+/* gestos: 1 dedo desliza o mueve, 2 dedos hacen zoom, toque en los lados pasa página */
+const dedos=new Map();let g=null,ultimoToque=0;
+const dist=()=>{const[a,b]=[...dedos.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+V.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button')||e.button>0)return;
+  dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});try{V.setPointerCapture(e.pointerId)}catch(x){}
+  if(dedos.size===1)g={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,mov:false,pinza:false};
+  else if(dedos.size===2){g.pinza=true;g.ant=dist()}
+});
+V.addEventListener('pointermove',e=>{
+  const d=dedos.get(e.pointerId);if(!d||!g)return;d.x=e.clientX;d.y=e.clientY;
+  if(!Z.activo||S.cont)return;
+  if(dedos.size>=2){const n=dist();Z.x+=n.x-g.ant.x;Z.y+=n.y-g.ant.y;zoomA(Z.z*n.d/g.ant.d,n.x,n.y);g.ant=n;return}
+  if(g.pinza)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>8)g.mov=true;
+  if(Z.z>1&&g.mov){Z.x=g.zx+dx;Z.y=g.zy+dy;aplicarZoom()}
+});
+function soltar(e){
+  if(!dedos.delete(e.pointerId)||!g)return;
+  if(dedos.size)return;
+  const G=g;g=null;if(e.type==='pointercancel'||G.pinza||S.cont)return;
+  const dx=e.clientX-G.x,dy=e.clientY-G.y;
+  if(Math.hypot(dx,dy)>8){
+    if(e.pointerType==='mouse'&&Z.z>1)return;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    // con zoom, solo pasa página si ya estabas en el borde
+    if(Z.z>1){const m=limites().mx;if(dx<0?G.zx>-m+2:G.zx<m-2)return}
+    return paso(dx<0?1:-1);
+  }
+  const r=V.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  if(S.f===0)return paso(1);
+  if(x<.3)return paso(-1);
+  if(x>.7)return paso(1);
+  const t=performance.now();                          // doble toque en el centro: acercar / normal
+  if(t-ultimoToque<320){ultimoToque=0;zoomA(Z.z>1?1:2,e.clientX,e.clientY)}else ultimoToque=t;
+}
+V.addEventListener('pointerup',soltar);V.addEventListener('pointercancel',soltar);
+V.addEventListener('wheel',e=>{e.preventDefault();if(!Z.activo)return;
+  if(e.ctrlKey)zoomA(Z.z*Math.exp(-e.deltaY/200),e.clientX,e.clientY);
+  else if(Z.z>1){Z.x-=e.deltaX;Z.y-=e.deltaY;aplicarZoom()}},{passive:false});
+document.addEventListener('gesturestart',e=>{if($('#lector').classList.contains('on'))e.preventDefault()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(reajustar,250)});
