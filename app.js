@@ -110,7 +110,7 @@ function crearHoja(k,fRef){
   el.append(cara(k,true),cara(k,false));S.sheets.set(k,el);S.libro.append(el);
 }
 function construir(){
-  const l=S.libro=$('#libro');l.className='';S.sheets.clear();
+  ocultarNitido();const l=S.libro=$('#libro');l.className='';S.sheets.clear();
   l.innerHTML=`<div class="suelo"></div><div class="pila" style="left:${S.spine}px;width:${S.w}px;height:${S.h}px"></div>`+(S.single?'':`<div class="pila l" style="left:0;width:${S.w}px;height:${S.h}px"></div><div class="lomo" style="left:${S.w-26}px;height:${S.h}px"></div>`);
 }
 function asegurar(f,fRef){
@@ -129,7 +129,7 @@ function progreso(){
 }
 async function girar(dir){
   if(S.busy||S.cont)return;const fo=S.f,fn=fo+dir;if(fn<0||fn>fMax())return;
-  S.busy=1;indicar(fn);
+  S.busy=1;indicar(fn);ocultarNitido();
   asegurar(fn,fo);const k=dir>0?fo:fo-1,el=S.sheets.get(k);
   await Promise.race([Promise.all(vis(fn).map(renderPage)),sleep(800)]).catch(()=>{});
   const dur=D(1050),ease='cubic-bezier(.5,.05,.2,1)',to=tf(k,fn);
@@ -141,7 +141,7 @@ async function girar(dir){
   S.f=fn;montar();progreso();S.busy=0;precarga();
 }
 async function saltar(fn){
-  if(S.busy)return;fn=Math.max(1,Math.min(fMax(),fn));if(fn===S.f)return;S.busy=1;
+  if(S.busy)return;fn=Math.max(1,Math.min(fMax(),fn));if(fn===S.f)return;S.busy=1;ocultarNitido();
   await Promise.race([Promise.all(vis(fn).map(renderPage)),sleep(900)]).catch(()=>{});
   const a=S.libro.animate([{opacity:1},{opacity:0}],{duration:D(200),fill:'forwards'});await a.finished;
   S.f=fn;montar();progreso();indicar(fn);a.cancel();
@@ -198,7 +198,7 @@ async function abrirAnim(b){
   S.anim=0;Z.activo=true;inicioPagina();precarga();
 }
 async function cerrar(){
-  if(S.anim||S.busy)return;S.anim=1;pre++;nit++;completa(false);
+  if(S.anim||S.busy)return;S.anim=1;pre++;ocultarNitido();completa(false);
   const L=$('#lector'),a=L.animate([{opacity:1},{opacity:0}],{duration:D(450),fill:'forwards'});await a.finished;
   L.classList.remove('on');a.cancel();document.body.classList.remove('lock');
   $('#libro').replaceChildren();S.sheets.clear();Z.activo=false;aplicarZoom();
@@ -259,37 +259,53 @@ function aplicarZoom(){
   const l=limites();Z.x=Math.max(-l.mx,Math.min(l.mx,Z.x));Z.y=Math.max(l.y0,Math.min(l.y1,Z.y));
   e.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.z})`;
 }
+function refrescar(){aplicarZoom();if(Z.activo){moverNitido();nitidez()}}
 /* cambia el zoom dejando quieto el punto (px,py) de la pantalla */
 function zoomA(z,px,py){
   z=Math.max(1,Math.min(ZMAX,z));const r=V.getBoundingClientRect();
   const cx=(px??r.left+r.width/2)-r.left-r.width/2,cy=(py??r.top+r.height/2)-r.top-r.height/2,k=z/Z.z;
   Z.x=cx-(cx-Z.x)*k;Z.y=cy-(cy-Z.y)*k;Z.z=z;aplicarZoom();
   try{localStorage.setItem('86:zoom',z)}catch(e){}
-  nitidez();
+  moverNitido();nitidez();
 }
 function inicioPagina(){if(Z.activo&&Z.z>1){const l=limites();Z.x=l.mx;Z.y=l.y1}aplicarZoom();nitidez()}
 
-/* vuelve a dibujar las páginas visibles con más resolución para que el texto no se vea borroso */
-let nit=0,nitT=0;
+/* ---------- capa nítida ----------
+   El libro 3D se ve borroso al ampliarlo (el navegador estira la imagen). Cuando la página está quieta
+   se dibuja encima, plana y con un píxel del PDF por cada píxel de pantalla. Solo se dibuja la parte
+   visible, así que aguanta cualquier zoom sin gastar más memoria. */
+const capa=document.createElement('div');capa.id='nitido';$('#escena').after(capa);
+let nit=0,nitT=0,hecho=null,tareas=[];
+function ocultarNitido(){nit++;clearTimeout(nitT);tareas.forEach(t=>t.cancel());tareas=[];capa.replaceChildren();capa.style.transform='';hecho=null}
+function moverNitido(){                              // mientras se arrastra o se pellizca, sigue al dedo
+  if(!hecho)return;const k=Z.z/hecho.z;
+  capa.style.transform=`translate(${Z.x-k*hecho.x}px,${Z.y-k*hecho.y}px) scale(${k})`;
+}
 function nitidez(){
-  clearTimeout(nitT);const id=++nit;
+  clearTimeout(nitT);const id=++nit;tareas.forEach(t=>t.cancel());tareas=[];
   nitT=setTimeout(async()=>{
+    if(!$('#lector').classList.contains('on')||!S.pdf||!Z.activo||S.cont)return;
     if(S.busy||S.anim){if(id===nit)nitidez();return}
-    if(!$('#lector').classList.contains('on')||!S.pdf)return;
-    const ver=vis(S.f),caras=[...S.libro.querySelectorAll('.f')];
-    caras.forEach(f=>{if(!ver.includes(f._p))f.querySelector('.hd')?.remove()});
-    for(const f of caras){
-      if(!ver.includes(f._p))continue;
-      try{
-        const pg=await S.pdf.getPage(f._p),v1=pg.getViewport({scale:1}),q=Math.min(devicePixelRatio||1,3)*Z.z;
-        const k=Math.min(Math.min(S.w/v1.width,S.h/v1.height)*q,3200/Math.max(v1.width,v1.height)),v=pg.getViewport({scale:k}),cv=document.createElement('canvas');
-        cv.width=Math.round(v.width);cv.height=Math.round(v.height);cv.className='hd';
-        await pg.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:v}).promise;
-        if(id!==nit||!f.isConnected)return;
-        f.querySelector('.hd')?.remove();f.insertBefore(cv,f.querySelector('.sh'));
-      }catch(e){}
-    }
-  },220);
+    if(S.f===0)return ocultarNitido();
+    const z=Z.z,W=V.clientWidth,H=V.clientHeight,dpr=Math.min(devicePixelRatio||1,3);
+    const cx=W/2+Z.x,cy=H/2+Z.y-SUBE*z,bw=S.w*z,bh=S.h*z,estado={z,x:Z.x,y:Z.y},nuevas=[];
+    const hojas=S.single?[[pdfDe(S.f),cx-bw/2]]:[[pdfDe(2*S.f-1),cx-bw],[pdfDe(2*S.f),cx]];
+    try{
+      for(const[n,x]of hojas){
+        if(!n)continue;const y=cy-bh/2;
+        const x0=Math.max(0,Math.floor(x)),y0=Math.max(0,Math.floor(y)),x1=Math.min(W,Math.ceil(x+bw)),y1=Math.min(H,Math.ceil(y+bh));
+        if(x1<=x0||y1<=y0)continue;
+        const pg=await S.pdf.getPage(n),v1=pg.getViewport({scale:1}),e=Math.min(bw/v1.width,bh/v1.height);
+        const ox=x+(bw-v1.width*e)/2,oy=y+(bh-v1.height*e)/2,cv=document.createElement('canvas');
+        cv.width=Math.round((x1-x0)*dpr);cv.height=Math.round((y1-y0)*dpr);
+        cv.style.cssText=`left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px`;
+        const t=pg.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:pg.getViewport({scale:e*dpr,offsetX:(ox-x0)*dpr,offsetY:(oy-y0)*dpr})});
+        tareas.push(t);await t.promise;if(id!==nit)return;nuevas.push(cv);
+      }
+    }catch(e){return}
+    if(!S.single){const l=document.createElement('i');l.style.cssText=`left:${cx-26*z}px;top:${cy-bh/2}px;width:${52*z}px;height:${bh}px`;nuevas.push(l)}
+    capa.style.transform='';capa.replaceChildren(...nuevas);hecho=estado;moverNitido();
+  },90);
 }
 
 /* pantalla completa: en iPhone no existe la del navegador, así que además se oculta la barra */
@@ -322,7 +338,7 @@ V.addEventListener('pointermove',e=>{
   if(dedos.size>=2){const n=dist();Z.x+=n.x-g.ant.x;Z.y+=n.y-g.ant.y;zoomA(Z.z*n.d/g.ant.d,n.x,n.y);g.ant=n;return}
   if(g.pinza)return;
   const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)>8)g.mov=true;
-  if(Z.z>1&&g.mov){Z.x=g.zx+dx;Z.y=g.zy+dy;aplicarZoom()}
+  if(Z.z>1&&g.mov){Z.x=g.zx+dx;Z.y=g.zy+dy;refrescar()}
 });
 function soltar(e){
   if(!dedos.delete(e.pointerId)||!g)return;
@@ -346,6 +362,6 @@ function soltar(e){
 V.addEventListener('pointerup',soltar);V.addEventListener('pointercancel',soltar);
 V.addEventListener('wheel',e=>{e.preventDefault();if(!Z.activo)return;
   if(e.ctrlKey)zoomA(Z.z*Math.exp(-e.deltaY/200),e.clientX,e.clientY);
-  else if(Z.z>1){Z.x-=e.deltaX;Z.y-=e.deltaY;aplicarZoom()}},{passive:false});
+  else if(Z.z>1){Z.x-=e.deltaX;Z.y-=e.deltaY;refrescar()}},{passive:false});
 document.addEventListener('gesturestart',e=>{if($('#lector').classList.contains('on'))e.preventDefault()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(reajustar,250)});
