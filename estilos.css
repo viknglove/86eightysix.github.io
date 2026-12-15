@@ -341,3 +341,8 @@ html.lite .barra button:hover,html.lite .vol button:hover,html.lite .rend:hover{
 #lector.full .barra{display:none}
 #lector.full #vista{margin:env(safe-area-inset-top) 0 0}
 @media(max-width:700px){#nums{bottom:56px;font-size:.85rem}.f::before{display:none}}
+
+/* capa nítida sobre el libro */
+#nitido{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+#nitido canvas{position:absolute;display:block}
+#nitido i{position:absolute;background:linear-gradient(90deg,transparent,rgba(0,0,0,.22) 50%,transparent)}
